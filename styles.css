@@ -258,6 +258,9 @@
 
 /* The global scrollbar is hidden, so give the modal its own cue. */
 #modalScroll {
+  /* Cards slide in sideways during navigation. Without this, the overflow-y
+     scroller also becomes horizontally scrollable and flashes a scrollbar. */
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: #dac0c9 transparent;
@@ -293,4 +296,31 @@
 #modalThumbnailRow::-webkit-scrollbar-thumb {
   background: #dac0c9;
   border-radius: 9999px;
+}
+
+#modalItemDescription sub,
+#modalItemDescription sup,
+#modalWhenToUse sub,
+#modalWhenToUse sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+}
+
+#modalItemDescription sub,
+#modalWhenToUse sub { top: 0.3em; }
+
+#modalItemDescription sup,
+#modalWhenToUse sup { top: -0.4em; }
+
+#modalItemDescription em,
+#modalWhenToUse em {
+  font-style: italic;
+  color: #544249;   /* on-surface-variant, so it visually matches body */
+}
+
+/* When the current folder has only 1 item, hide every prev/next control */
+#retroFolderModal[data-single-item] [data-nav] {
+  display: none !important;
 }
