@@ -130,7 +130,7 @@
 
             <!-- Clean white sticker rim + photo -->
             <div class="relative z-10 w-32 h-32 rounded-full p-1.5 bg-surface-container-lowest shadow-lg flex items-center justify-center">
-              <img alt="Angeline Image" class="w-full h-full rounded-full object-cover shadow-inner" src="https://i.pinimg.com/736x/35/e4/76/35e476aedea94952ec9c7cc22dc10c61.jpg" draggable="false" decoding="async">
+              <img alt="Angeline Image" class="avatar-photo w-full h-full rounded-full object-cover shadow-inner" src="https://i.pinimg.com/736x/35/e4/76/35e476aedea94952ec9c7cc22dc10c61.jpg" draggable="false" decoding="async">
 
               <!-- Calculator badge -->
               <span class="animate-badge-wiggle absolute -bottom-1 -right-1 bg-tertiary-container text-on-tertiary w-9 h-9 rounded-full flex items-center justify-center shadow-md ring-2 ring-surface-container-lowest transition-transform duration-300 group-hover:scale-110">
@@ -167,7 +167,7 @@
                 <span class="material-symbols-outlined absolute -bottom-3 -right-3 text-primary text-2xl rotate-12 pointer-events-none" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
             
                 <p class="font-body-lg text-body-md sm:text-body-lg text-on-surface leading-relaxed">
-                  Welcome to my pastel structural notebook! Click any topic folder below to peek inside my cheat sheets, handy formulas, and study guides. <span class="whitespace-nowrap">📐🏗️</span>
+                  Welcome to my pastel structural notebook! Click any topic folder below to peek inside my cheat sheets, handy formulas, and study guides. <span class="whitespace-nowrap">(๑&gt;◡&lt;๑)</span>
                 </p>
               </div>
             </div>
@@ -193,14 +193,14 @@
       </div>
 
       <!-- Interactive Retro Kawaii Window Pop-up Modal -->
-      <div class="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-gutter-sm bg-inverse-surface/40 backdrop-blur-none sm:backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300" id="retroFolderModal" role="dialog" aria-modal="true" aria-labelledby="modalWindowTitle" aria-hidden="true" inert>
+      <div class="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-gutter-sm bg-inverse-surface/40 backdrop-blur-none sm:backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 ease-out" id="retroFolderModal" ...>
         <div class="relative flex items-center justify-center w-full max-w-2xl h-full sm:h-auto">
 
           <button type="button" aria-label="Previous formula" class="hidden lg:flex absolute -left-16 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-surface-container-lowest/95 text-primary items-center justify-center hover:bg-primary hover:text-on-primary hover:scale-110 active:scale-95 transition-all shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest" onclick="navigateModal(-1)">
             <span class="material-symbols-outlined text-2xl">chevron_left</span>
           </button>
 
-          <div class="w-full h-full sm:h-auto bg-surface-container-lowest rounded-none sm:rounded-xl shadow-2xl overflow-hidden flex flex-col transform scale-95 transition-transform duration-300 max-h-none sm:max-h-[calc(100dvh-2rem)] min-h-0" id="modalContainer">
+          <div class="w-full h-full sm:h-auto bg-surface-container-lowest rounded-none sm:rounded-xl shadow-2xl overflow-hidden flex flex-col transform scale-95 translate-y-6 transition-transform duration-[420ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] max-h-none sm:max-h-[calc(100dvh-2rem)] min-h-0" id="modalContainer">
 
           <div class="bg-primary-fixed px-3 sm:px-space-md py-space-sm flex items-center justify-between select-none shrink-0" id="modalTitleBar">
             <div class="flex items-center gap-space-sm min-w-0">
@@ -227,8 +227,8 @@
               <span aria-live="polite" id="modalCounter">1 of 4</span>
             </div>
           </div>
-
-          <div class="p-3 sm:p-space-lg overflow-y-auto overscroll-contain flex-1 min-h-0 flex flex-col gap-space-md" id="modalScroll">
+          
+          <div class="pt-3 px-3 sm:pt-space-lg sm:px-space-lg overflow-y-auto overscroll-contain flex-1 min-h-0 flex flex-col gap-space-md" id="modalScroll">
             <div class="relative bg-surface rounded-lg p-3 sm:p-space-md shadow-inner flex flex-col items-center">
               <div class="absolute -top-2 left-6 w-16 h-6 bg-tertiary-fixed/80 -rotate-3 rounded-sm shadow-sm pointer-events-none"></div>
               <div class="absolute -top-2 right-6 w-16 h-6 bg-primary-fixed/80 rotate-6 rounded-sm shadow-sm pointer-events-none"></div>
@@ -239,7 +239,7 @@
                 </div>
 
                 <div class="w-full overflow-x-auto flex justify-center py-2" id="modalFormulaScroll">
-                  <img id="modalFormulaImg" class="block h-auto max-h-[140px] sm:max-h-[160px] w-auto max-w-none sm:max-w-full mx-auto select-none transition-opacity duration-200" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Formula" draggable="false" decoding="async" loading="eager">
+                  <img id="modalFormulaImg" class="block h-auto max-h-[140px] sm:max-h-[160px] w-auto max-w-none sm:max-w-full mx-auto select-none transition-opacity duration-300 ease-out" ...>
                 </div>
 
                 <p class="hidden text-xs font-semibold text-error px-2 py-3" id="modalFormulaFallback" role="status">
@@ -263,7 +263,10 @@
               </div>
             </div>
 
-            <div class="mt-auto sticky bottom-0 z-10 flex items-center gap-space-sm overflow-x-auto bg-surface-container-lowest py-2 px-1 shrink-0 scroll-smooth" id="modalThumbnailRow"></div>
+            <div
+              class="sticky bottom-0 z-10 flex items-center gap-space-sm overflow-x-auto bg-surface-container-lowest py-2 px-1 shrink-0 scroll-smooth mt-auto"
+              id="modalThumbnailRow">
+            </div>
           </div>
 
             <div class="bg-surface-container-low px-3 sm:px-space-lg py-space-sm flex items-center justify-between shrink-0" id="modalFooter">

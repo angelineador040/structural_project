@@ -1,11 +1,3 @@
-/* =========================================================
-   Angeline's Structural Notebook — data-driven folder gallery
-   ---------------------------------------------------------
-   TO ADD A FORMULA: append an object to that folder's items[].
-   TO ADD A FOLDER:  add a new key to foldersData with a theme,
-                     blurb, and items[]. Nothing else needed.
-   ========================================================= */
-
 // Each formula item stores a `latex` string that gets rendered to an SVG image.
 const foldersData = {
   deflection: {
@@ -342,25 +334,27 @@ function renderFolderGrid() {
       const itemCount = folder.items.length;
 
       return `
-        <div class="folder-card group cursor-pointer flex flex-col h-full rounded-lg transition-all duration-300 transform hover:-translate-y-2 active:scale-[0.98] select-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${rotation}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${folder.title} — inspect formulas" onclick="openFolderModal('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFolderModal('${key}')}">
-          <div class="w-32 sm:w-36 h-8 ${t.tabBg} rounded-t-xl px-space-md flex items-center justify-between ${t.tabText} shadow-sm">
-            <span class="font-label-sm text-xs uppercase tracking-wider">${t.id}</span>
-          </div>
-          <div class="bg-surface-container-lowest rounded-b-lg rounded-tr-lg p-4 sm:p-space-lg shadow-md flex flex-col justify-between min-h-48 sm:min-h-56 flex-1 relative overflow-hidden transition-all duration-300 group-hover:shadow-xl">
-            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full ${t.glow} -z-0"></div>
-            <div class="relative z-10 flex items-start justify-between">
-              <div class="w-12 h-12 rounded-2xl ${t.iconBg} flex items-center justify-center ${t.iconText} shadow-sm">
-                <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">${t.materialIcon}</span>
+        <div class="folder-card-wrap" style="animation-delay: ${index * 60}ms">
+          <div class="folder-card group cursor-pointer flex flex-col h-full rounded-lg transition-all duration-300 transform hover:-translate-y-2 active:scale-[0.98] select-none touch-manipulation ${rotation}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${folder.title} — inspect formulas" onclick="openFolderModal('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFolderModal('${key}')}">
+            <div class="w-32 sm:w-36 h-8 ${t.tabBg} rounded-t-xl px-space-md flex items-center justify-between ${t.tabText} shadow-sm">
+              <span class="font-label-sm text-xs uppercase tracking-wider">${t.id}</span>
+            </div>
+            <div class="bg-surface-container-lowest rounded-b-lg rounded-tr-lg p-4 sm:p-space-lg shadow-md group-hover:shadow-xl flex flex-col justify-between min-h-48 sm:min-h-56 flex-1 relative overflow-hidden transition-all duration-300">
+              <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full ${t.glow} -z-0"></div>
+              <div class="relative z-10 flex items-start justify-between">
+                <div class="w-12 h-12 rounded-2xl ${t.iconBg} flex items-center justify-center ${t.iconText} shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                  <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">${t.materialIcon}</span>
+                </div>
+                <span class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface font-label-sm text-xs">${itemCount} Formula${itemCount === 1 ? "" : "s"}</span>
               </div>
-              <span class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface font-label-sm text-xs">${itemCount} Formula${itemCount === 1 ? "" : "s"}</span>
-            </div>
-            <div class="relative z-10 mt-space-md">
-              <h3 class="font-headline-sm text-lg sm:text-headline-sm text-on-surface ${t.hover} transition-colors">${folder.title}</h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">${folder.blurb}</p>
-            </div>
-            <div class="relative z-10 pt-space-xs flex items-center justify-between ${t.accent} font-label-md text-label-md">
-              <span>Inspect formulas</span>
-              <span class="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+              <div class="relative z-10 mt-space-md">
+                <h3 class="font-headline-sm text-lg sm:text-headline-sm text-on-surface ${t.hover} transition-colors">${folder.title}</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">${folder.blurb}</p>
+              </div>
+              <div class="relative z-10 pt-space-xs flex items-center justify-between ${t.accent} font-label-md text-label-md">
+                <span>Inspect formulas</span>
+                <span class="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">arrow_forward</span>
+              </div>
             </div>
           </div>
         </div>
@@ -455,8 +449,8 @@ function openFolderModal(folderKey) {
   modal.inert = false;
   modal.setAttribute("aria-hidden", "false");
   modal.classList.remove("opacity-0", "pointer-events-none");
-  modalContainer.classList.remove("scale-95");
-  modalContainer.classList.add("scale-100");
+  modalContainer.classList.remove("scale-95", "translate-y-6");
+  modalContainer.classList.add("scale-100", "translate-y-0");
   document.body.style.overflow = "hidden";
   if (modalCloseBtn) modalCloseBtn.focus({ preventScroll: true });
 
@@ -474,12 +468,12 @@ function openFolderModal(folderKey) {
 function closeFolderModal() {
   modalHistoryPushed = false;
   modal.classList.add("opacity-0", "pointer-events-none");
-  modalContainer.classList.remove("scale-100");
-  modalContainer.classList.add("scale-95");
+  modalContainer.classList.remove("scale-100", "translate-y-0");
+  modalContainer.classList.add("scale-95", "translate-y-6");
   document.body.style.overflow = "";
   modal.setAttribute("aria-hidden", "true");
   if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
-    lastFocusedElement.focus({ preventScroll: true });
+    lastFocusedElement.blur();
   }
   modal.inert = true;
 }
@@ -662,6 +656,66 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") navigateModal(1);
   if (e.key === "ArrowLeft") navigateModal(-1);
 });
+
+const avatarWrapper = document.querySelector(".avatar-wrapper");
+const avatarPhoto = document.querySelector(".avatar-photo");
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+if (avatarWrapper && avatarPhoto) {
+  const SPIN_DURATION = 1600;
+  const UNWIND_DURATION = 1800;
+  let spinAnimation = null;
+  let hovered = false;
+
+  const startSpin = () => {
+    if (spinAnimation) {
+      spinAnimation.cancel();
+      spinAnimation = null;
+    }
+    // Clear the inline transition/transform set during the last unwind
+    avatarPhoto.style.transition = "none";
+    avatarPhoto.style.transform = "none";
+
+    spinAnimation = avatarPhoto.animate(
+      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+      {
+        duration: SPIN_DURATION,
+        iterations: Infinity,
+        easing: "linear"
+      }
+    );
+  };
+
+  const stopSpin = () => {
+    if (!spinAnimation) return;
+
+    let elapsed = spinAnimation.currentTime || 0;
+    if (typeof elapsed === "object") elapsed = elapsed.value || 0;
+
+    spinAnimation.cancel();
+    spinAnimation = null;
+
+    const degrees = ((elapsed % SPIN_DURATION) / SPIN_DURATION) * 360;
+
+    avatarPhoto.style.transition = "none";
+    avatarPhoto.style.transform = `rotate(${degrees}deg)`;
+    void avatarPhoto.offsetWidth;
+
+    avatarPhoto.style.transition =
+      `transform ${UNWIND_DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    avatarPhoto.style.transform = "rotate(0deg)";
+  };
+
+  avatarWrapper.addEventListener("mouseenter", () => {
+    hovered = true;
+    startSpin();
+  });
+
+  avatarWrapper.addEventListener("mouseleave", () => {
+    hovered = false;
+    stopSpin();
+  });
+}
 
 /* Boot the folder grid */
 renderFolderGrid();
