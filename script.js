@@ -92,13 +92,6 @@ const foldersData = {
         whenToUse: "Allowable stress design of steel, timber, and foundations."
       },
       {
-        title: "Moving Loads — Absolute Maximum Moment",
-        type: "Influence Lines",
-        latex: "M_{max} = \\frac{(RL-P_sd)^2}{4RL} \\\\[0.5em] V_{max} = \\frac{RL-P_sd}{L}",
-        desc: "The absolute maximum moment occurs under one wheel when the resultant and that wheel are equally spaced about midspan. For general truck or crane trains, use influence lines and place the load train accordingly.",
-        whenToUse: "Bridge girders, crane rails, and other members subjected to moving wheel loads."
-      },
-      {
         title: "Velocity Pressure",
         type: "NSCP 2015 / ASCE 7 Wind",
         latex: "q_z = 0.613\\,K_z K_{zt} K_d V^2 \\;\\mathrm{(N/m^2)} \\qquad q_z = 0.00256\\,K_z K_{zt} K_d V^2 \\;\\mathrm{(lb/ft^2)}",
@@ -111,6 +104,13 @@ const foldersData = {
         latex: "p = qGC_p - q_h(GC_{pi})",
         desc: "Combines external and internal wind pressures acting on a building surface. G is the gust-effect factor, C_{p} is the external pressure coefficient, and GC_{pi} is the internal pressure coefficient.",
         whenToUse: "Main wind-force-resisting systems (MWFRS) of rigid buildings of all heights."
+      },
+      {
+        title: "Moving Loads — Absolute Maximum Moment",
+        type: "Influence Lines",
+        latex: "M_{max} = \\frac{(RL-P_sd)^2}{4RL} \\\\[0.5em] V_{max} = \\frac{RL-P_sd}{L}",
+        desc: "The absolute maximum moment occurs under one wheel when the resultant and that wheel are equally spaced about midspan. For general truck or crane trains, use influence lines and place the load train accordingly.",
+        whenToUse: "Bridge girders, crane rails, and other members subjected to moving wheel loads."
       }
     ]
   },
@@ -209,6 +209,39 @@ const foldersData = {
     ]
   },
 
+  tributaryArea: {
+    title: "Tributary Area",
+    breadcrumb: "Tributary Area",
+    blurb: "Equivalent uniform beam loads from one-way and two-way slab tributary areas.",
+    theme: {
+      id: "TA.06",
+      tabBg: "bg-secondary-fixed",
+      tabText: "text-on-secondary-fixed",
+      iconBg: "bg-secondary-fixed",
+      iconText: "text-on-secondary-fixed",
+      glow: "bg-secondary-fixed/40",
+      accent: "text-secondary",
+      hover: "group-hover:text-secondary",
+      materialIcon: "grid_view"
+    },
+    items: [
+      {
+        title: "One-Way Slab",
+        type: "Slab Load Distribution",
+        latex: "w_u = q_u\\left(\\frac{S_1}{2} + \\frac{S_2}{2}\\right)",
+        desc: "Transfers slab load in one direction to the supporting beams along the long span. q_{u} is the factored floor pressure, and S_{1}, S_{2} are the adjacent short-span slab widths on each side of the beam (use only S_{1}/2 for an edge beam).",
+        whenToUse: "Slabs with long-to-short span ratio L/S ≥ 2, or slabs supported only on two opposite sides."
+      },
+      {
+        title: "Two-Way Slab",
+        type: "Equivalent Uniform Load",
+        latex: "w_u = \\frac{qS}{3}\\ \\mathrm{(triangular)} \\qquad w_u = \\frac{qS}{3}\\left(\\frac{3 - m^2}{2}\\right)\\ \\mathrm{(trapezoidal)} \\qquad m = \\frac{S}{L}",
+        desc: "Converts triangular (short-span beam) and trapezoidal (long-span beam) two-way slab tributary loads into equivalent uniform line loads w_{u}. Here q is the floor pressure, S is the short span, L is the long span, and m = S/L.",
+        whenToUse: "Slabs supported on all four sides with L/S < 2; double the formula if identical slabs frame into both sides of an interior beam."
+      }
+    ]
+  },
+
   trusses: {
     title: "Trusses",
     breadcrumb: "Trusses",
@@ -261,8 +294,8 @@ const shortTitles = {
   "Strength (LRFD) Combinations": "LRFD",
   "Service (ASD) Combinations": "ASD",
   "Moving Loads — Absolute Maximum Moment": "Moving Loads",
-  "Velocity Pressure": "Velocity Pressure",
-  "Design Wind Pressure": "Design Wind",
+  "Velocity Pressure": "Wind Velocity",
+  "Design Wind Pressure": "Wind Pressure",
   "Moment Diagram by Parts — Principle": "Principle",
   "Simple Beam — Point Load": "Point Load",
   "Simple Beam — Uniform Load": "Uniform Load",
@@ -270,10 +303,12 @@ const shortTitles = {
   "Determinacy & Stability": "Determinacy",
   "Beams Technique": "Beams",
   "Frames Technique": "Frames",
+  "One-Way Slab": "One-Way",
+  "Two-Way Slab": "Two-Way",
   "Trusses Technique": "Trusses",
   "Method of Joints": "Joints",
   "Method of Sections": "Sections",
-  "Zero-Force Members": "Zero-Force",
+  "Zero-Force Members": "Zero-Force"
 };
 
 /* =========================================================
