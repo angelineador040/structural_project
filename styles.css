@@ -7,10 +7,17 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     overscroll-behavior: none;
+  }
+
+  button,
+  [role="button"],
+  .folder-card {
+    touch-action: manipulation;
   }
 
   main > :first-child {
@@ -171,8 +178,54 @@
     transform: none !important;
   }
 
+  /* Keep the page and modal clear of notches, status bars, and gesture bars. */
+  .page-main {
+    padding-top: max(2rem, env(safe-area-inset-top)) !important;
+  }
+
+  .page-footer {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  #modalTitleBar {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+
   #modalFooter {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+}
+
+/* JS sizes the formula on phones and tablets; remove the desktop height cap. */
+@media (max-width: 767px) {
+  #modalFormulaImg {
+    max-height: none;
+  }
+}
+
+/* Touch devices do not have a real hover state. Stop cards and the avatar
+   from staying lifted/rotated after a tap, but keep the press feedback. */
+@media (hover: none) {
+  .folder-card:hover {
+    transform: none !important;
+  }
+
+  .folder-card:active {
+    transform: scale(0.98) !important;
+  }
+
+  .avatar-wrapper:hover {
+    transform: none !important;
+  }
+
+  #modalFormulaImg,
+  .avatar-wrapper img {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
   }
 }
 
@@ -201,6 +254,8 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: #dac0c9 transparent;
+  border-top: 1px solid rgba(218, 192, 201, 0.55);
+  box-shadow: 0 -10px 18px -16px rgba(164, 48, 115, 0.45);
 }
 
 #modalThumbnailRow::-webkit-scrollbar {

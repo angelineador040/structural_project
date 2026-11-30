@@ -301,9 +301,30 @@ const shortTitles = {
    Build an SVG image URL from a LaTeX string
    ========================================================= */
 const FORMULA_COLOR = "#a43073"; // primary
+const MOBILE_FORMULA_QUERY = "(max-width: 767px)";
+const FORMULA_MAX_HEIGHT_MOBILE = 300;
+const FORMULA_MAX_SCALE_MOBILE = 1.8;
+const FORMULA_MAX_SCALE_DESKTOP = 1.4;
+const mobileFormulaMedia = window.matchMedia(MOBILE_FORMULA_QUERY);
 
-function buildFormulaImage(latex) {
-  const colored = `\\color{${FORMULA_COLOR}}${latex}`;
+function shouldStackFormula(latex) {
+  return mobileFormulaMedia.matches && latex.includes("\\qquad");
+}
+
+function buildFormulaImage(latex, stacked = false) {
+  let body = latex;
+
+  // On phones, long formula rows get stacked instead of clipped.
+  // `\qquad` is used in the data as the separator between cases.
+  if (stacked && latex.includes("\\qquad")) {
+    const rows = latex
+      .split("\\qquad")
+      .map((row) => row.trim())
+      .filter(Boolean);
+    body = `\\begin{gathered}${rows.join("\\\\")}\\end{gathered}`;
+  }
+
+  const colored = `\\color{${FORMULA_COLOR}}${body}`;
   return `https://latex.codecogs.com/svg.image?${encodeURIComponent(colored)}`;
 }
 
@@ -321,11 +342,11 @@ function renderFolderGrid() {
       const itemCount = folder.items.length;
 
       return `
-        <div class="group cursor-pointer flex flex-col h-full rounded-lg transition-all duration-300 transform hover:-translate-y-2 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${rotation}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${folder.title} — inspect formulas" onclick="openFolderModal('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFolderModal('${key}')}">
+        <div class="folder-card group cursor-pointer flex flex-col h-full rounded-lg transition-all duration-300 transform hover:-translate-y-2 active:scale-[0.98] select-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${rotation}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${folder.title} — inspect formulas" onclick="openFolderModal('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFolderModal('${key}')}">
           <div class="w-32 sm:w-36 h-8 ${t.tabBg} rounded-t-xl px-space-md flex items-center justify-between ${t.tabText} shadow-sm">
             <span class="font-label-sm text-xs uppercase tracking-wider">${t.id}</span>
           </div>
-          <div class="bg-surface-container-lowest rounded-b-lg rounded-tr-lg p-4 sm:p-space-lg shadow-md flex flex-col justify-between min-h-56 flex-1 relative overflow-hidden transition-all duration-300 group-hover:shadow-xl">
+          <div class="bg-surface-container-lowest rounded-b-lg rounded-tr-lg p-4 sm:p-space-lg shadow-md flex flex-col justify-between min-h-48 sm:min-h-56 flex-1 relative overflow-hidden transition-all duration-300 group-hover:shadow-xl">
             <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full ${t.glow} -z-0"></div>
             <div class="relative z-10 flex items-start justify-between">
               <div class="w-12 h-12 rounded-2xl ${t.iconBg} flex items-center justify-center ${t.iconText} shadow-sm">
@@ -354,6 +375,15 @@ function renderFolderGrid() {
 let currentFolderKey = "deflection";
 let currentItemIndex = 0;
 let lastFocusedElement = null;
+let modalHistoryPushed = false;
+let formulaResizeTimer = null;
+let currentFormulaLatex = "";
+let currentFormulaSrc = "";
+let currentFormulaIsStacked = false;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchTracking = false;
+const preloadedFormulaUrls = new Set();
 
 const modal = document.getElementById("retroFolderModal");
 const modalCloseBtn = modal.querySelector('button[aria-label="Close modal"]');
@@ -363,11 +393,57 @@ const modalBreadcrumb = document.getElementById("modalBreadcrumb");
 const modalCounter = document.getElementById("modalCounter");
 const modalFormulaType = document.getElementById("modalFormulaType");
 const modalFormulaImg = document.getElementById("modalFormulaImg");
+const modalFormulaFallback = document.getElementById("modalFormulaFallback");
+const modalFormulaScroll = document.getElementById("modalFormulaScroll");
 const modalFormulaSubtitle = document.getElementById("modalFormulaSubtitle");
 const modalItemTitle = document.getElementById("modalItemTitle");
 const modalItemDescription = document.getElementById("modalItemDescription");
 const modalWhenToUse = document.getElementById("modalWhenToUse");
 const modalThumbnailRow = document.getElementById("modalThumbnailRow");
+const modalScroll = document.getElementById("modalScroll");
+
+/* Scale the formula to the available width so it never sits half-clipped.
+   Phones may upscale short formulas; wider screens only upscale stacked ones. */
+function fitFormulaImage() {
+  if (!modalFormulaImg.naturalWidth || !modalFormulaImg.naturalHeight) return;
+  const available = modalFormulaScroll.clientWidth;
+  if (!available) return;
+
+  const isPhone = mobileFormulaMedia.matches;
+  let maxScale = 1;
+  if (isPhone) {
+    maxScale = FORMULA_MAX_SCALE_MOBILE;
+  } else if (currentFormulaIsStacked) {
+    maxScale = FORMULA_MAX_SCALE_DESKTOP;
+  }
+
+  const scale = Math.min(
+    available / modalFormulaImg.naturalWidth,
+    FORMULA_MAX_HEIGHT_MOBILE / modalFormulaImg.naturalHeight,
+    maxScale
+  );
+
+  modalFormulaImg.style.width = `${Math.floor(modalFormulaImg.naturalWidth * scale)}px`;
+  modalFormulaImg.style.height = "auto";
+  modalFormulaImg.style.maxHeight = "none";
+}
+
+function preloadFormula(item) {
+  const url = buildFormulaImage(item.latex, shouldStackFormula(item.latex));
+  if (preloadedFormulaUrls.has(url)) return;
+  preloadedFormulaUrls.add(url);
+  const preload = new Image();
+  preload.decoding = "async";
+  preload.src = url;
+}
+
+function preloadAdjacentFormulas() {
+  const folder = foldersData[currentFolderKey];
+  if (!folder || folder.items.length < 2) return;
+  const count = folder.items.length;
+  preloadFormula(folder.items[(currentItemIndex + 1) % count]);
+  preloadFormula(folder.items[(currentItemIndex - 1 + count) % count]);
+}
 
 function openFolderModal(folderKey) {
   if (!foldersData[folderKey]) return;
@@ -382,19 +458,38 @@ function openFolderModal(folderKey) {
   modalContainer.classList.remove("scale-95");
   modalContainer.classList.add("scale-100");
   document.body.style.overflow = "hidden";
-  if (modalCloseBtn) modalCloseBtn.focus();
+  if (modalCloseBtn) modalCloseBtn.focus({ preventScroll: true });
+
+  // Let Android's back gesture close the modal instead of leaving the page.
+  if (!modalHistoryPushed) {
+    try {
+      history.pushState({ angelineModal: true }, "");
+      modalHistoryPushed = true;
+    } catch (error) {
+      modalHistoryPushed = false;
+    }
+  }
 }
 
 function closeFolderModal() {
+  modalHistoryPushed = false;
   modal.classList.add("opacity-0", "pointer-events-none");
   modalContainer.classList.remove("scale-100");
   modalContainer.classList.add("scale-95");
   document.body.style.overflow = "";
   modal.setAttribute("aria-hidden", "true");
   if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
-    lastFocusedElement.focus();
+    lastFocusedElement.focus({ preventScroll: true });
   }
   modal.inert = true;
+}
+
+function requestCloseFolderModal() {
+  if (modalHistoryPushed) {
+    history.back();
+  } else {
+    closeFolderModal();
+  }
 }
 
 function updateModalContent() {
@@ -406,12 +501,26 @@ function updateModalContent() {
   modalCounter.textContent = `${currentItemIndex + 1} of ${folder.items.length}`;
 
   modalFormulaType.textContent = item.type;
-  modalFormulaImg.src = buildFormulaImage(item.latex);
   modalFormulaImg.alt = `${item.title} formula`;
   modalFormulaSubtitle.textContent = item.subtitle;
   modalItemTitle.textContent = item.title;
   modalItemDescription.textContent = item.desc;
   modalWhenToUse.textContent = item.whenToUse;
+
+  currentFormulaLatex = item.latex;
+  currentFormulaIsStacked = shouldStackFormula(item.latex);
+  const nextFormulaSrc = buildFormulaImage(item.latex, currentFormulaIsStacked);
+  currentFormulaSrc = nextFormulaSrc;
+  if (modalFormulaImg.getAttribute("src") !== nextFormulaSrc) {
+    modalFormulaImg.classList.add("opacity-0");
+    modalFormulaFallback.classList.add("hidden");
+    modalFormulaImg.src = nextFormulaSrc;
+  } else if (modalFormulaImg.complete && modalFormulaImg.naturalWidth > 1) {
+    modalFormulaImg.classList.remove("opacity-0", "hidden");
+    fitFormulaImage();
+  }
+
+  preloadAdjacentFormulas();
 
   // Rebuild the thumbnail pill row
   modalThumbnailRow.innerHTML = "";
@@ -419,7 +528,7 @@ function updateModalContent() {
     const thumbBtn = document.createElement("button");
     const isActive = idx === currentItemIndex;
     thumbBtn.type = "button";
-    thumbBtn.className = `px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+    thumbBtn.className = `px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
       isActive
         ? "bg-primary text-on-primary shadow-sm scale-105"
         : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
@@ -453,15 +562,103 @@ function navigateModal(direction) {
   updateModalContent();
 }
 
+/* Formula image loading + mobile sizing */
+modalFormulaImg.addEventListener("load", () => {
+  if (modalFormulaImg.getAttribute("src") !== currentFormulaSrc) return;
+
+  // On wider screens the modal is narrower than some long formula rows.
+  // Swap those to the stacked layout instead of showing a clipped formula.
+  if (
+    !currentFormulaIsStacked &&
+    currentFormulaLatex.includes("\\qquad") &&
+    modalFormulaImg.naturalWidth > modalFormulaScroll.clientWidth + 1
+  ) {
+    currentFormulaIsStacked = true;
+    currentFormulaSrc = buildFormulaImage(currentFormulaLatex, true);
+    modalFormulaImg.classList.add("opacity-0");
+    modalFormulaImg.src = currentFormulaSrc;
+    return;
+  }
+
+  modalFormulaImg.classList.remove("opacity-0", "hidden");
+  modalFormulaFallback.classList.add("hidden");
+  fitFormulaImage();
+});
+
+modalFormulaImg.addEventListener("error", () => {
+  if (modalFormulaImg.getAttribute("src") !== currentFormulaSrc) return;
+  modalFormulaImg.classList.add("hidden");
+  modalFormulaFallback.classList.remove("hidden");
+});
+
+/* Re-stack / re-fit formulas when the phone orientation changes */
+const handleFormulaMediaChange = () => {
+  if (!modal.classList.contains("opacity-0")) updateModalContent();
+};
+if (typeof mobileFormulaMedia.addEventListener === "function") {
+  mobileFormulaMedia.addEventListener("change", handleFormulaMediaChange);
+} else if (typeof mobileFormulaMedia.addListener === "function") {
+  mobileFormulaMedia.addListener(handleFormulaMediaChange);
+}
+
+window.addEventListener("resize", () => {
+  if (modal.classList.contains("opacity-0")) return;
+  clearTimeout(formulaResizeTimer);
+  formulaResizeTimer = setTimeout(fitFormulaImage, 150);
+});
+
+/* Android back gesture / browser back closes the modal first */
+window.addEventListener("popstate", () => {
+  if (!modal.classList.contains("opacity-0")) closeFolderModal();
+});
+
+/* Swipe left / right through formulas on touch screens */
+modalScroll.addEventListener(
+  "touchstart",
+  (event) => {
+    if (event.touches.length !== 1) {
+      touchTracking = false;
+      return;
+    }
+    const target = event.target;
+    if (target instanceof Element && target.closest("#modalThumbnailRow, #modalFormulaScroll")) {
+      touchTracking = false;
+      return;
+    }
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    touchTracking = true;
+  },
+  { passive: true }
+);
+
+modalScroll.addEventListener(
+  "touchend",
+  (event) => {
+    if (!touchTracking) return;
+    touchTracking = false;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      navigateModal(dx < 0 ? 1 : -1);
+    }
+  },
+  { passive: true }
+);
+
+modalScroll.addEventListener("touchcancel", () => {
+  touchTracking = false;
+}, { passive: true });
+
 /* Backdrop click dismiss */
 modal.addEventListener("click", (e) => {
-  if (e.target === modal || e.target === modal.firstElementChild) closeFolderModal();
+  if (e.target === modal || e.target === modal.firstElementChild) requestCloseFolderModal();
 });
 
 /* Keyboard: Escape to close, arrows to navigate */
 window.addEventListener("keydown", (e) => {
   if (modal.classList.contains("opacity-0")) return;
-  if (e.key === "Escape") closeFolderModal();
+  if (e.key === "Escape") requestCloseFolderModal();
   if (e.key === "ArrowRight") navigateModal(1);
   if (e.key === "ArrowLeft") navigateModal(-1);
 });
