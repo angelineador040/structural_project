@@ -360,15 +360,15 @@ function renderFolderGrid() {
       const itemCount = folder.items.length;
 
       return `
-        <div class="folder-card-wrap" style="animation-delay: ${index * 60}ms">
-          <div class="folder-card group cursor-pointer flex flex-col h-full rounded-lg transition-all duration-300 transform hover:-translate-y-2 active:scale-[0.98] select-none touch-manipulation ${rotation}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${folder.title} — inspect formulas" onpointerenter="preloadFolder('${key}')" onfocus="preloadFolder('${key}')" onclick="openFolderModal('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFolderModal('${key}')}">
-            <div class="w-32 sm:w-36 h-8 ${t.tabBg} rounded-t-xl px-space-md flex items-center justify-between ${t.tabText} shadow-sm">
+        <div class="folder-card-wrap" style="animation-delay: ${320 + index * 70}ms; --enter-tilt: ${index % 2 === 0 ? "1.5deg" : "-1.5deg"};">
+          <div class="folder-card group cursor-pointer flex flex-col h-full rounded-lg transition-all duration-300 transform hover:-translate-y-2 active:scale-[0.98] select-none touch-manipulation ${rotation}" data-folder="${key}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${folder.title} — inspect formulas" onpointerenter="preloadFolder('${key}')" onfocus="preloadFolder('${key}')" onclick="openFolderModal('${key}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFolderModal('${key}')}">
+            <div class="folder-tab w-32 sm:w-36 h-8 ${t.tabBg} rounded-t-xl px-space-md flex items-center justify-between ${t.tabText} shadow-sm">
               <span class="font-label-sm text-xs uppercase tracking-wider">${t.id}</span>
             </div>
-            <div class="bg-surface-container-lowest rounded-b-lg rounded-tr-lg p-4 sm:p-space-lg shadow-md group-hover:shadow-xl flex flex-col justify-between min-h-48 sm:min-h-56 flex-1 relative overflow-hidden transition-all duration-300">
+            <div class="folder-card-face bg-surface-container-lowest rounded-b-lg rounded-tr-lg p-4 sm:p-space-lg shadow-md group-hover:shadow-xl flex flex-col justify-between min-h-48 sm:min-h-56 flex-1 relative overflow-hidden transition-all duration-300">
               <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full ${t.glow} -z-0"></div>
               <div class="relative z-10 flex items-start justify-between">
-                <div class="w-12 h-12 rounded-2xl ${t.iconBg} flex items-center justify-center ${t.iconText} shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <div class="folder-icon w-12 h-12 rounded-2xl ${t.iconBg} flex items-center justify-center ${t.iconText} shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                   <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">${t.materialIcon}</span>
                 </div>
                 <span class="px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface font-label-sm text-xs">${itemCount} Formula${itemCount === 1 ? "" : "s"}</span>
@@ -378,8 +378,11 @@ function renderFolderGrid() {
                 <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">${folder.blurb}</p>
               </div>
               <div class="relative z-10 pt-space-xs flex items-center justify-between ${t.accent} font-label-md text-label-md">
-                <span>Inspect formulas</span>
-                <span class="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">arrow_forward</span>
+                <span class="flex items-center gap-1">
+                  <span>Inspect formulas</span>
+                  <span class="sparkle-pop material-symbols-outlined text-[14px]" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+                </span>
+                <span class="folder-arrow material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1">arrow_forward</span>
               </div>
             </div>
           </div>
@@ -407,6 +410,9 @@ let swapToken = 0;        // bumped on every navigation; stale swaps bail out
 let heightTween = null;   // the modal height animation currently running
 const SWAP_WAIT_MS = 450; // max time to hold the old card while a formula loads
 const SWAP_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const burstLayer = document.getElementById("cuteBurstLayer");
+const BURST_ICONS = ["favorite", "auto_awesome", "star", "flare"];
+const BURST_COLORS = ["#f472b6", "#fe7488", "#ffb783", "#a43073", "#ffd8e7"];
 
 const modal = document.getElementById("retroFolderModal");
 const modalCloseBtn = modal.querySelector('button[aria-label="Close modal"]');
@@ -425,6 +431,7 @@ const modalThumbnailRow = document.getElementById("modalThumbnailRow");
 const modalScroll = document.getElementById("modalScroll");
 const modalFormulaCard = document.getElementById("modalFormulaCard");
 const modalInfoCard = document.getElementById("modalInfoCard");
+const modalHeartSticker = document.getElementById("modalHeartSticker");
 
 /* Scale the formula to the available width so it never sits half-clipped.
    Phones may upscale short formulas; wider screens only upscale stacked ones. */
@@ -514,6 +521,57 @@ function preloadAdjacentFormulas() {
   preloadFormula(folder.items[(currentItemIndex - 1 + count) % count]);
 }
 
+/* A tiny puff of hearts and sparkles. Coordinates are viewport-relative. */
+function spawnCuteBurst(x, y, { count = 12, icons = BURST_ICONS } = {}) {
+  if (!burstLayer) return;
+
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement("span");
+    piece.className = "cute-burst-piece material-symbols-outlined";
+    piece.textContent = icons[i % icons.length];
+    piece.setAttribute("aria-hidden", "true");
+    piece.style.color = BURST_COLORS[i % BURST_COLORS.length];
+    piece.style.fontSize = `${14 + Math.random() * 14}px`;
+    piece.style.left = `${x}px`;
+    piece.style.top = `${y}px`;
+    burstLayer.appendChild(piece);
+
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+    const distance = 42 + Math.random() * 86;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance - 34;
+    const rotation = (Math.random() * 2 - 1) * 200;
+    const scale = 0.65 + Math.random() * 0.8;
+
+    const animation = piece.animate(
+      [
+        { transform: "translate(-50%, -50%) scale(0.2) rotate(0deg)", opacity: 0 },
+        {
+          transform: `translate(calc(-50% + ${dx * 0.4}px), calc(-50% + ${dy * 0.4}px)) scale(${scale}) rotate(${rotation * 0.35}deg)`,
+          opacity: 1,
+          offset: 0.24
+        },
+        {
+          transform: `translate(calc(-50% + ${dx * 0.8}px), calc(-50% + ${dy * 0.8}px)) scale(${scale * 0.85}) rotate(${rotation * 0.7}deg)`,
+          opacity: 1,
+          offset: 0.5
+        },
+        {
+          transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.15) rotate(${rotation}deg)`,
+          opacity: 0
+        }
+      ],
+      {
+        duration: 700 + Math.random() * 500,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+      }
+    );
+
+    animation.onfinish = () => piece.remove();
+    animation.oncancel = () => piece.remove();
+  }
+}
+
 function openFolderModal(folderKey) {
   if (!foldersData[folderKey]) return;
   lastFocusedElement = document.activeElement;
@@ -530,6 +588,13 @@ function openFolderModal(folderKey) {
   modalContainer.classList.add("scale-100", "translate-y-0");
   document.body.style.overflow = "hidden";
   if (modalCloseBtn) modalCloseBtn.focus({ preventScroll: true });
+
+  // The folder card is already covered by the modal, so let the heart sticker
+  // puff the sparkles instead where they can actually be seen.
+  if (modalHeartSticker) {
+    const rect = modalHeartSticker.getBoundingClientRect();
+    spawnCuteBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, { count: 14 });
+  }
 
   // Let Android's back gesture close the modal instead of leaving the page.
   if (!modalHistoryPushed) {
@@ -583,19 +648,19 @@ function renderRichText(str) {
 function animateFormulaSwap(dir, heightBefore) {
   if (!modalFormulaCard && !modalInfoCard) return;
 
-  const fromX = dir > 0 ? 28 : -28;
+  const fromX = dir > 0 ? 30 : -30;
   [modalFormulaCard, modalInfoCard].forEach((el, i) => {
     if (!el) return;
     el.getAnimations().forEach((a) => a.cancel());
     el.animate(
       [
-        { opacity: 0, transform: `translateX(${fromX}px)` },
-        { opacity: 1, transform: "translateX(0)" }
+        { opacity: 0, transform: `translate3d(${fromX}px, 8px, 0) scale(0.985)` },
+        { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }
       ],
       {
-        duration: 400,
-        delay: i * 60,
-        easing: SWAP_EASE,
+        duration: 440,
+        delay: i * 55,
+        easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
         fill: "backwards"
       }
     );
@@ -633,7 +698,7 @@ function showFormulaNow() {
   modalFormulaImg.style.transition = "";
 }
 
-const THUMB_BASE = "px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all";
+const THUMB_BASE = "px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 active:scale-95";
 const THUMB_ACTIVE = "bg-primary text-on-primary shadow-sm scale-105";
 const THUMB_IDLE = "bg-surface-container text-on-surface-variant hover:bg-surface-container-high";
 
@@ -660,8 +725,21 @@ function syncThumbnails(folder) {
 
   Array.from(modalThumbnailRow.children).forEach((thumbBtn, idx) => {
     const isActive = idx === currentItemIndex;
+    const wasActive = thumbBtn.dataset.active === "true";
     thumbBtn.className = `${THUMB_BASE} ${isActive ? THUMB_ACTIVE : THUMB_IDLE}`;
     thumbBtn.setAttribute("aria-current", isActive ? "true" : "false");
+    thumbBtn.dataset.active = isActive ? "true" : "false";
+
+    if (isActive && !wasActive) {
+      thumbBtn.animate(
+        [
+          { transform: "scale(0.9)" },
+          { transform: "scale(1.12)", offset: 0.55 },
+          { transform: "scale(1.05)" }
+        ],
+        { duration: 420, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" }
+      );
+    }
   });
 
   const activeThumb = modalThumbnailRow.children[currentItemIndex];
@@ -882,6 +960,7 @@ if (avatarWrapper && avatarPhoto) {
   let hovered = false;
 
   const startSpin = () => {
+    if (!canHover) return;
     if (spinAnimation) {
       spinAnimation.cancel();
       spinAnimation = null;
@@ -891,7 +970,11 @@ if (avatarWrapper && avatarPhoto) {
     avatarPhoto.style.transform = "none";
 
     spinAnimation = avatarPhoto.animate(
-      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+      [
+        { transform: "rotate(0deg) scale(1)", offset: 0 },
+        { transform: "rotate(180deg) scale(1.025)", offset: 0.5 },
+        { transform: "rotate(360deg) scale(1)", offset: 1 }
+      ],
       {
         duration: SPIN_DURATION,
         iterations: Infinity,
@@ -928,6 +1011,14 @@ if (avatarWrapper && avatarPhoto) {
   avatarWrapper.addEventListener("mouseleave", () => {
     hovered = false;
     stopSpin();
+  });
+
+  avatarWrapper.addEventListener("click", () => {
+    const rect = avatarWrapper.getBoundingClientRect();
+    spawnCuteBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, {
+      count: 14,
+      icons: ["favorite", "auto_awesome", "star"]
+    });
   });
 }
 

@@ -34,17 +34,27 @@
 }
 
 /* =========================================================
+   Motion tokens
+   ========================================================= */
+
+:root {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+/* =========================================================
    Cute animated background
    ========================================================= */
 
 @keyframes float-y {
-  0%, 100% { transform: translateY(0)     rotate(0deg); }
-  50%       { transform: translateY(-22px) rotate(6deg); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50%       { transform: translate3d(6px, -18px, 0) rotate(4deg); }
 }
 
 @keyframes float-y-reverse {
-  0%, 100% { transform: translateY(-10px) rotate(-4deg); }
-  50%       { transform: translateY(14px)  rotate(4deg);  }
+  0%, 100% { transform: translate3d(0, -8px, 0) rotate(2deg); }
+  50%       { transform: translate3d(-6px, 12px, 0) rotate(-4deg); }
 }
 
 @keyframes spin-slow {
@@ -58,94 +68,139 @@
 }
 
 @keyframes twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(0.8); }
-  50%       { opacity: 1;   transform: scale(1.2); }
+  0%, 100% { opacity: 0.18; transform: scale(0.75) rotate(-6deg); }
+  50%       { opacity: 0.95; transform: scale(1.15) rotate(12deg); }
 }
 
 @keyframes blob-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33%       { transform: translate(40px, -30px) scale(1.06); }
-  66%       { transform: translate(-30px, 25px) scale(0.96); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33%       { transform: translate3d(34px, -24px, 0) scale(1.04); }
+  66%       { transform: translate3d(-24px, 20px, 0) scale(0.97); }
 }
 
 @keyframes heartrise {
-  0%   { transform: translateY(0)      scale(0.7); opacity: 0;   }
-  10%  { opacity: 0.7; }
-  90%  { opacity: 0.7; }
-  100% { transform: translateY(-320px) scale(1.3); opacity: 0;   }
+  0%   { transform: translate3d(0, 0, 0) scale(0.55) rotate(-12deg); opacity: 0; }
+  12%  { opacity: 0.75; }
+  50%  { transform: translate3d(var(--drift, 24px), -170px, 0) scale(0.95) rotate(8deg); }
+  85%  { opacity: 0.55; }
+  100% { transform: translate3d(calc(var(--drift, 24px) * -0.5), -360px, 0) scale(1.2) rotate(-8deg); opacity: 0; }
 }
 
-.animate-float-slow   { animation: float-y 8s ease-in-out infinite; }
-.animate-float-medium { animation: float-y-reverse 6s ease-in-out infinite; }
+.animate-float-slow   { animation: float-y 9s ease-in-out infinite; }
+.animate-float-medium { animation: float-y-reverse 7s ease-in-out infinite; }
 .animate-spin-slow    { animation: spin-slow 32s linear infinite; }
 .animate-spin-reverse { animation: spin-reverse 44s linear infinite; }
-.animate-twinkle      { animation: twinkle 3s ease-in-out infinite; }
+.animate-twinkle      { animation: twinkle 3.2s ease-in-out infinite; }
 .animate-blob-1       { animation: blob-drift 26s ease-in-out infinite; will-change: transform; }
 .animate-blob-2       { animation: blob-drift 32s ease-in-out infinite reverse; will-change: transform; }
 .animate-blob-3       { animation: blob-drift 38s ease-in-out infinite; will-change: transform; }
-.animate-heartrise    { animation: heartrise 18s ease-in-out infinite; }
+.animate-heartrise    { animation: heartrise 19s ease-in-out infinite; will-change: transform, opacity; }
+
+/* Soft heartbeat used on the little hearts around the page */
+@keyframes heart-beat-soft {
+  0%, 100% { transform: scale(1); }
+  8%        { transform: scale(1.22); }
+  16%       { transform: scale(1); }
+  24%       { transform: scale(1.12); }
+  32%       { transform: scale(1); }
+}
+
+.animate-heart-beat-soft { animation: heart-beat-soft 3.6s ease-in-out infinite; }
 
 /* =========================================================
-   Cute scalloped sticker avatar & badge animations (v2)
-   ---------------------------------------------------------
-   Why v1 looked frozen:
-   A symmetric scalloped ring rotated 360° looks the same
-   at every angle. Pure rotation is invisible on symmetric
-   shapes. v2 adds a visible *breathing* scale pulse and a
-   pulsing glow, with front/back layers on different rhythms
-   so they churn against each other.
+   Page-load entrance
    ========================================================= */
 
-/* Front scallop: 360° spin + breathing scale */
+@keyframes rise-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.975); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.intro-rise {
+  animation: rise-in 0.8s var(--ease-soft) backwards;
+}
+
+/* =========================================================
+   Cute scalloped sticker avatar & badge animations (v3)
+   ---------------------------------------------------------
+   The scallop ring is almost symmetric, so a plain spin reads
+   as a soft shimmer. v3 pairs a slow rotation with a gentle
+   bloom so the sticker feels like it is breathing, not
+   vibrating. The orbiting sparkles make the motion readable
+   at a glance.
+   ========================================================= */
+
 @keyframes scallop-front-motion {
-  0%   { transform: rotate(0deg)   scale(1.00); }
-  15%  { transform: rotate(54deg)  scale(1.08); }
-  30%  { transform: rotate(108deg) scale(0.94); }
-  45%  { transform: rotate(162deg) scale(1.07); }
-  60%  { transform: rotate(216deg) scale(0.95); }
-  75%  { transform: rotate(270deg) scale(1.05); }
-  90%  { transform: rotate(324deg) scale(0.97); }
-  100% { transform: rotate(360deg) scale(1.00); }
+  0%   { transform: rotate(0deg)   scale(1); }
+  50%  { transform: rotate(180deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
 }
 
-/* Back scallop: reverse spin (offset rhythm so it never syncs up) */
 @keyframes scallop-back-motion {
-  0%   { transform: rotate(360deg) scale(1.03); }
-  20%  { transform: rotate(288deg) scale(0.93); }
-  40%  { transform: rotate(216deg) scale(1.07); }
-  60%  { transform: rotate(144deg) scale(0.95); }
-  80%  { transform: rotate(72deg)  scale(1.05); }
-  100% { transform: rotate(0deg)   scale(1.03); }
+  0%   { transform: rotate(360deg) scale(1.02); }
+  50%  { transform: rotate(180deg) scale(0.97); }
+  100% { transform: rotate(0deg)   scale(1.02); }
 }
 
-/* Pulsing soft-pink glow */
 @keyframes scallop-glow-pulse {
-  0%, 100% {
-    filter: drop-shadow(0 0 4px rgba(244, 114, 182, 0.45));
-  }
-  50% {
-    filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.9));
-  }
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(244, 114, 182, 0.32)); }
+  50%      { filter: drop-shadow(0 0 13px rgba(244, 114, 182, 0.62)); }
 }
 
 .animate-scallop-front {
   animation:
-    scallop-front-motion 6s ease-in-out infinite,
-    scallop-glow-pulse   2.4s ease-in-out infinite;
+    scallop-front-motion 14s ease-in-out infinite,
+    scallop-glow-pulse    4s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
-  overflow: visible;          /* let the scale pulse extend past the viewBox */
+  overflow: visible;          /* let the bloom extend past the viewBox */
   will-change: transform, filter;
 }
 
 .animate-scallop-back {
   animation:
-    scallop-back-motion 9s ease-in-out infinite,
-    scallop-glow-pulse  2.8s ease-in-out infinite 0.6s;
+    scallop-back-motion 19s ease-in-out infinite,
+    scallop-glow-pulse  4.8s ease-in-out infinite 0.8s;
   transform-box: fill-box;
   transform-origin: center;
   overflow: visible;
   will-change: transform, filter;
+}
+
+/* Sparkles orbiting the avatar sticker */
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes orbit-counter { to { transform: rotate(-360deg); } }
+
+.avatar-orbit {
+  animation: orbit-spin 20s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.orbit-dot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: orbit-counter 20s linear infinite;
+  filter: drop-shadow(0 1px 2px rgba(164, 48, 115, 0.18));
+}
+
+.orbit-dot-a { top: 0; left: 50%; translate: -50% -50%; }
+.orbit-dot-b { right: 2%; bottom: 18%; }
+.orbit-dot-c { left: 2%; bottom: 22%; }
+
+/* A tiny periodic boop, like someone gently poked the sticker */
+@keyframes sticker-boop {
+  0%, 86%, 100% { transform: scale(1) rotate(0deg); }
+  89%           { transform: scale(1.035) rotate(-1.4deg); }
+  92%           { transform: scale(0.99) rotate(1deg); }
+  95%           { transform: scale(1.012) rotate(-0.4deg); }
+}
+
+.animate-sticker-boop {
+  animation: sticker-boop 7.5s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* Badge animations — springier so the whole sticker feels alive */
@@ -169,34 +224,230 @@
 .animate-badge-heartbeat { animation: badge-heartbeat 2s ease-in-out infinite; }
 
 /* =========================================================
+   Kawaii star study buddy + bobbing washi tape
+   ========================================================= */
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(7deg); }
+  50%      { transform: translateY(-6px) rotate(3deg); }
+}
+
+@keyframes mascot-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  93%, 95%      { transform: scaleY(0.12); }
+  97%           { transform: scaleY(1); }
+}
+
+.mascot {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -2.25rem;
+  z-index: 20;
+  width: 3rem;
+  height: 3rem;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(164, 48, 115, 0.18));
+  animation: mascot-bob 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .mascot {
+    right: -1.4rem;
+    bottom: -1.9rem;
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+}
+
+.mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 5.6s ease-in-out infinite;
+}
+
+.mascot-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes tape-bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -2px; }
+}
+
+.tape-bob     { animation: tape-bob 5.6s ease-in-out infinite; }
+.tape-bob-alt { animation: tape-bob 6.4s ease-in-out infinite 0.9s; }
+
+/* =========================================================
+   Folder card micro-interactions
+   ========================================================= */
+
+.folder-card:focus { outline: none; }
+.folder-card:focus-visible { outline: none; }
+
+.folder-card:focus-visible .folder-card-face {
+  box-shadow:
+    0 0 0 3px rgba(255, 216, 231, 0.95),
+    0 0 0 6px rgba(164, 48, 115, 0.45),
+    0 18px 30px -18px rgba(164, 48, 115, 0.45);
+}
+
+/* A soft light sweep across the card on hover */
+.folder-card-face::after {
+  content: "";
+  position: absolute;
+  inset: -60% -40%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.78) 50%,
+    transparent 62%
+  );
+  transform: translateX(-120%) rotate(6deg);
+}
+
+@keyframes sheen-sweep {
+  0%   { opacity: 0;    transform: translateX(-120%) rotate(6deg); }
+  15%  { opacity: 0.85; }
+  100% { opacity: 0;    transform: translateX(120%) rotate(6deg); }
+}
+
+@keyframes folder-tab-wiggle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35%      { transform: translateY(-3px) rotate(-1.5deg); }
+  70%      { transform: translateY(-1px) rotate(1deg); }
+}
+
+@keyframes folder-icon-bop {
+  0%   { transform: scale(1) rotate(0deg); }
+  45%  { transform: scale(1.16) rotate(-9deg); }
+  70%  { transform: scale(0.97) rotate(4deg); }
+  100% { transform: scale(1.1) rotate(-6deg); }
+}
+
+@keyframes folder-arrow-bob {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(5px); }
+}
+
+.sparkle-pop {
+  opacity: 0;
+  transform: scale(0.3) rotate(-30deg);
+  transition:
+    opacity 0.35s ease,
+    transform 0.55s var(--ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .folder-card:hover .folder-tab {
+    animation: folder-tab-wiggle 0.7s var(--ease-spring);
+  }
+
+  .folder-card:hover .folder-icon {
+    animation: folder-icon-bop 0.75s var(--ease-spring) both;
+  }
+
+  .folder-card:hover .folder-arrow {
+    animation: folder-arrow-bob 1.1s var(--ease-soft) infinite;
+  }
+
+  .folder-card:hover .sparkle-pop {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  .folder-card:hover .folder-card-face::after {
+    animation: sheen-sweep 1.15s var(--ease-soft);
+  }
+}
+
+.folder-card:focus-visible .folder-tab {
+  animation: folder-tab-wiggle 0.7s var(--ease-spring);
+}
+
+.folder-card:focus-visible .folder-icon {
+  animation: folder-icon-bop 0.75s var(--ease-spring) both;
+}
+
+.folder-card:focus-visible .sparkle-pop {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* =========================================================
    Responsive modal behavior
    ========================================================= */
 
-.folder-card:focus,
-.folder-card:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
 @keyframes folder-card-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.94);
+    transform: translate3d(0, 26px, 0) scale(0.93) rotate(var(--enter-tilt, 0deg));
   }
-  to {
+  60% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
 }
 
 .folder-card-wrap {
-  animation: folder-card-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation: folder-card-in 0.62s var(--ease-spring) backwards;
   height: 100%;
 }
 
 .avatar-photo {
   transform-origin: center;
   will-change: transform;
+}
+
+/* The three window dots do a tiny, staggered boop now and then */
+@keyframes dot-boop {
+  0%, 84%, 100% { transform: translateY(0) scale(1); }
+  87%           { transform: translateY(-3px) scale(1.12); }
+  90%           { transform: translateY(0) scale(0.94); }
+  93%           { transform: translateY(0) scale(1); }
+}
+
+.modal-dot {
+  animation: dot-boop 7s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.modal-dot:nth-of-type(2) { animation-delay: 0.14s; }
+.modal-dot:nth-of-type(3) { animation-delay: 0.28s; }
+
+/* Sparkle + heart bursts spawned by script.js */
+.cute-burst-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+
+.cute-burst-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-variation-settings: 'FILL' 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 1px 3px rgba(164, 48, 115, 0.32));
 }
 
 @media (max-width: 639px) {
@@ -286,6 +537,14 @@
   scrollbar-color: #dac0c9 transparent;
   border-top: 1px solid rgba(218, 192, 201, 0.55);
   box-shadow: 0 -10px 18px -16px rgba(164, 48, 115, 0.45);
+  scroll-snap-type: x proximity;
+  /* Fade only the trailing edge so the first pill never looks washed out. */
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+
+#modalThumbnailRow > button {
+  scroll-snap-align: center;
 }
 
 #modalThumbnailRow::-webkit-scrollbar {
@@ -323,4 +582,17 @@
 /* When the current folder has only 1 item, hide every prev/next control */
 #retroFolderModal[data-single-item] [data-nav] {
   display: none !important;
+}
+
+  /* Keep decorative twinkles visible instead of freezing them mid-fade. */
+  .animate-twinkle,
+  .mascot-sparkle {
+    animation: none !important;
+    opacity: 0.85;
+    transform: none !important;
+  }
+
+  .cute-burst-piece {
+    display: none !important;
+  }
 }

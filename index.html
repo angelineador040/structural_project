@@ -61,9 +61,10 @@
     <span class="material-symbols-outlined absolute top-[50%] right-[8%] text-tertiary-container/50 text-lg animate-twinkle" style="animation-delay:0.5s">star</span>
 
     <!-- Cute hearts floating up -->
-    <span class="material-symbols-outlined absolute text-secondary-container/40 text-base animate-heartrise" style="top:85%; left:15%; animation-delay:0s">favorite</span>
-    <span class="material-symbols-outlined absolute text-primary-container/40 text-base animate-heartrise" style="top:80%; left:70%; animation-delay:5s">favorite</span>
-    <span class="material-symbols-outlined absolute text-tertiary-container/40 text-base animate-heartrise" style="top:90%; left:45%; animation-delay:10s">favorite</span>
+    <span class="material-symbols-outlined absolute text-secondary-container/40 text-base animate-heartrise" style="top:85%; left:15%; animation-delay:0s; animation-duration:19s; --drift:38px">favorite</span>
+    <span class="material-symbols-outlined absolute text-primary-container/40 text-base animate-heartrise" style="top:80%; left:70%; animation-delay:5s; animation-duration:23s; --drift:-30px">favorite</span>
+    <span class="material-symbols-outlined absolute text-tertiary-container/40 text-base animate-heartrise" style="top:90%; left:45%; animation-delay:10s; animation-duration:21s; --drift:22px">favorite</span>
+    <span class="material-symbols-outlined absolute text-secondary-container/35 text-sm animate-heartrise" style="top:88%; left:88%; animation-delay:14s; animation-duration:24s; --drift:-24px">favorite</span>
 
     <!-- Tiny pastel dots -->
     <span class="absolute w-2 h-2 rounded-full bg-primary/40 animate-twinkle" style="top:25%; left:60%; animation-delay:0.3s"></span>
@@ -83,7 +84,20 @@
           <div class="absolute -top-10 w-72 h-72 rounded-full bg-primary-container/15 blur-3xl pointer-events-none -z-10"></div>
           
           <!-- Avatar Sticker Bubble -->
-          <div class="avatar-wrapper relative group transition-transform duration-300 hover:scale-105 select-none">
+          <div class="avatar-wrapper intro-rise relative group transition-transform duration-300 hover:scale-105 select-none">
+            <!-- Tiny sparkles orbiting the sticker -->
+            <div class="avatar-orbit absolute -inset-7 z-20 pointer-events-none" aria-hidden="true">
+              <span class="orbit-dot orbit-dot-a">
+                <span class="material-symbols-outlined text-[16px] text-primary-container animate-twinkle" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+              </span>
+              <span class="orbit-dot orbit-dot-b">
+                <span class="material-symbols-outlined text-[13px] text-tertiary-container animate-twinkle" style="font-variation-settings: 'FILL' 1; animation-delay: .9s;">star</span>
+              </span>
+              <span class="orbit-dot orbit-dot-c">
+                <span class="material-symbols-outlined text-[12px] text-secondary-container animate-twinkle" style="font-variation-settings: 'FILL' 1; animation-delay: 1.7s;">favorite</span>
+              </span>
+            </div>
+
             <!-- Back scalloped layer (soft peach, counter-rotating) -->
             <div class="absolute -inset-4 pointer-events-none transition-transform duration-500 group-hover:scale-110">
               <svg class="w-full h-full text-tertiary-fixed/90 animate-scallop-back" viewBox="0 0 160 160" fill="currentColor" aria-hidden="true">
@@ -129,8 +143,8 @@
             <span class="material-symbols-outlined absolute -bottom-2 -left-3 text-[14px] text-tertiary-container pointer-events-none animate-twinkle" style="font-variation-settings: 'FILL' 1; animation-delay: 1.4s;">star</span>
 
             <!-- Clean white sticker rim + photo -->
-            <div class="relative z-10 w-32 h-32 rounded-full p-1.5 bg-surface-container-lowest shadow-lg flex items-center justify-center">
-              <img alt="Angeline Image" class="avatar-photo w-full h-full rounded-full object-cover shadow-inner" src="https://lh3.googleusercontent.com/a/ACg8ocIhcU5MgapjTiqtFCW5MzS9RtEC7UUumMewTCyu7Yveo4gkBUZWbg=s360-c-no" draggable="false" decoding="async">
+            <div class="animate-sticker-boop relative z-10 w-32 h-32 rounded-full p-1.5 bg-surface-container-lowest shadow-lg flex items-center justify-center">
+              <img alt="Angeline Image" class="avatar-photo w-full h-full rounded-full object-cover shadow-inner" src="assets/avatar.png" draggable="false" decoding="async">
 
               <!-- Calculator badge -->
               <span class="animate-badge-wiggle absolute -bottom-1 -right-1 bg-tertiary-container text-on-tertiary w-9 h-9 rounded-full flex items-center justify-center shadow-md ring-2 ring-surface-container-lowest transition-transform duration-300 group-hover:scale-110">
@@ -145,26 +159,46 @@
           </div>
 
           <!-- Name & Badge -->
-          <div class="mt-space-md flex flex-col items-center">
+          <div class="intro-rise mt-space-md flex flex-col items-center" style="animation-delay: 90ms">
             <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md shadow-sm mb-space-sm">
               <span class="material-symbols-outlined text-[16px] text-primary">square_foot</span>
               <span>BSCE - 3A</span>
             </div>
             <h1 class="font-display text-display-mobile sm:text-display text-primary tracking-tight drop-shadow-sm flex items-center justify-center gap-2 text-balance px-1">
               <span>Angeline Nicole D. Ador</span>
+              <span class="hidden sm:inline-block material-symbols-outlined text-[0.5em] text-secondary-container animate-heart-beat-soft" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">favorite</span>
             </h1>
           </div>
 
             <!-- Playful Bio Card -->
-            <div class="mt-space-md max-w-2xl relative">
+            <div class="intro-rise mt-space-md max-w-2xl relative" style="animation-delay: 180ms">
               <div class="relative bg-gradient-to-br from-primary-fixed/20 via-surface-container-lowest to-tertiary-fixed/20 rounded-2xl p-4 sm:p-space-lg shadow-md border-2 border-dashed border-primary/30">
             
                 <!-- Washi tape strips (matching the modal aesthetic) -->
-                <div class="absolute -top-3 left-6 w-20 h-6 bg-tertiary-fixed/90 -rotate-3 rounded-sm shadow-sm pointer-events-none"></div>
-                <div class="absolute -top-3 right-6 w-20 h-6 bg-primary-fixed/90 rotate-6 rounded-sm shadow-sm pointer-events-none"></div>
+                <div class="tape-bob absolute -top-3 left-6 w-20 h-6 bg-tertiary-fixed/90 -rotate-3 rounded-sm shadow-sm pointer-events-none"></div>
+                <div class="tape-bob-alt absolute -top-3 right-6 w-20 h-6 bg-primary-fixed/90 rotate-6 rounded-sm shadow-sm pointer-events-none"></div>
             
-                <!-- Corner sparkle -->
-                <span class="material-symbols-outlined absolute -bottom-3 -right-3 text-primary text-2xl rotate-12 pointer-events-none" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+                <!-- Kawaii star study buddy -->
+                <div class="mascot" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" role="presentation">
+                    <defs>
+                      <linearGradient id="mascotFill" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#ffe7f0"/>
+                        <stop offset="1" stop-color="#ffc0da"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M32 5.5 L39.4 23.1 L58.5 24.7 L43.9 37.3 L48.3 56.1 L32 46.3 L15.7 56.1 L20.1 37.3 L5.5 24.7 L24.6 23.1 Z"
+                      fill="url(#mascotFill)" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+                    <circle cx="20.5" cy="32.5" r="3.4" fill="#fe7488" opacity=".45"/>
+                    <circle cx="43.5" cy="32.5" r="3.4" fill="#fe7488" opacity=".45"/>
+                    <g class="mascot-eyes" fill="#6d0047">
+                      <ellipse cx="25.5" cy="28.5" rx="2.2" ry="3"/>
+                      <ellipse cx="38.5" cy="28.5" rx="2.2" ry="3"/>
+                    </g>
+                    <path d="M29.5 34 Q32 36.4 34.5 34" fill="none" stroke="#6d0047" stroke-width="1.7" stroke-linecap="round"/>
+                    <path class="mascot-sparkle" d="M48 10 l1.1 2.9 2.9 1.1 -2.9 1.1 -1.1 2.9 -1.1 -2.9 -2.9 -1.1 2.9 -1.1z" fill="#fff" opacity=".95"/>
+                  </svg>
+                </div>
             
                 <p class="font-body-lg text-body-md sm:text-body-lg text-on-surface leading-relaxed">
                   Welcome to my pastel structural notebook! Click any topic folder below to peek inside my cheat sheets, handy formulas, and study guides (๑&gt;◡&lt;๑).
@@ -175,11 +209,12 @@
 
         <!-- Folder Gallery Section -->
         <section class="flex flex-col gap-4 sm:gap-space-lg">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between px-0 sm:px-gutter-sm gap-space-xs">
+          <div class="intro-rise flex flex-col sm:flex-row sm:items-end justify-between px-0 sm:px-gutter-sm gap-space-xs" style="animation-delay: 260ms">
             <div>
               <div class="flex items-center gap-space-xs">
                 <span class="material-symbols-outlined text-primary-container text-2xl" style="font-variation-settings: 'FILL' 1;">folder_special</span>
                 <h2 class="font-headline-lg text-headline-lg-mobile sm:text-headline-lg text-primary">Structural Theory</h2>
+                <span class="material-symbols-outlined text-tertiary-container/80 text-lg animate-twinkle" aria-hidden="true" style="font-variation-settings: 'FILL' 1; animation-delay: .8s;">star</span>
               </div>
               <p class="font-body-md text-body-sm sm:text-body-md text-on-surface-variant mt-1">Click on any folder tab below to inspect structural formula flashcards &amp; rules!</p>
             </div>
@@ -204,15 +239,16 @@
 
           <div class="bg-primary-fixed px-3 sm:px-space-md py-space-sm flex items-center justify-between select-none shrink-0" id="modalTitleBar">
             <div class="flex items-center gap-space-sm min-w-0">
-              <span class="w-3.5 h-3.5 rounded-full bg-secondary-container inline-block shadow-inner shrink-0"></span>
-              <span class="w-3.5 h-3.5 rounded-full bg-tertiary-container inline-block shadow-inner shrink-0"></span>
-              <span class="w-3.5 h-3.5 rounded-full bg-primary-fixed-dim inline-block shadow-inner shrink-0"></span>
+              <span class="modal-dot w-3.5 h-3.5 rounded-full bg-secondary-container inline-block shadow-inner shrink-0"></span>
+              <span class="modal-dot w-3.5 h-3.5 rounded-full bg-tertiary-container inline-block shadow-inner shrink-0"></span>
+              <span class="modal-dot w-3.5 h-3.5 rounded-full bg-primary-fixed-dim inline-block shadow-inner shrink-0"></span>
               <span class="ml-space-xs font-label-md text-label-md text-on-primary-fixed font-bold flex items-center gap-1 min-w-0" id="modalWindowBadge">
                 <span class="material-symbols-outlined text-[16px] shrink-0">calculate</span>
                 <span class="truncate" id="modalWindowTitle">Formula Explorer</span>
+                <span class="hidden sm:inline-block material-symbols-outlined text-[13px] text-primary/70 animate-twinkle shrink-0" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
               </span>
             </div>
-            <button type="button" aria-label="Close modal" class="w-11 h-11 lg:w-8 lg:h-8 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-container hover:text-on-secondary transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-primary-fixed shrink-0" onclick="requestCloseFolderModal()">
+            <button type="button" aria-label="Close modal" class="w-11 h-11 lg:w-8 lg:h-8 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-container hover:text-on-secondary hover:rotate-90 active:scale-90 transition-all duration-300 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-primary-fixed shrink-0" onclick="requestCloseFolderModal()">
               <span class="material-symbols-outlined text-[18px]">close</span>
             </button>
           </div>
@@ -227,7 +263,7 @@
               <span aria-live="polite" id="modalCounter">1 of 4</span>
             </div>
           </div>
-          
+
           <div class="pt-3 px-3 sm:pt-space-lg sm:px-space-lg overflow-y-auto overscroll-contain flex-1 min-h-0 flex flex-col gap-space-md" id="modalScroll">
             <div class="relative bg-surface rounded-lg p-3 sm:p-space-md shadow-inner flex flex-col items-center" id="modalFormulaCard">
               <div class="absolute -top-2 left-6 w-16 h-6 bg-tertiary-fixed/80 -rotate-3 rounded-sm shadow-sm pointer-events-none"></div>
@@ -249,7 +285,10 @@
               </div>
             </div>
 
-            <div class="bg-surface-container-lowest rounded-lg p-4 sm:p-space-md shadow-sm flex flex-col gap-space-xs" id="modalInfoCard">
+            <div class="relative bg-surface-container-lowest rounded-lg p-4 sm:p-space-md shadow-sm flex flex-col gap-space-xs" id="modalInfoCard">
+              <span class="absolute -top-3 -right-2 w-9 h-9 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center shadow-sm ring-2 ring-surface-container-lowest rotate-6 pointer-events-none" id="modalHeartSticker" aria-hidden="true">
+                <span class="material-symbols-outlined text-[18px] animate-heart-beat-soft" style="font-variation-settings: 'FILL' 1;">favorite</span>
+              </span>
               <h3 class="font-headline-md text-headline-sm sm:text-headline-md text-primary" id="modalItemTitle">Area-Moment Method</h3>
               <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mt-1" id="modalItemDescription">
                 Theorem 1 gives the change in slope from the M/EI area; Theorem 2 gives the tangential deviation from the first moment of that area about the reference point.
@@ -288,14 +327,17 @@
       </div>
     </div>
 
-    <footer class="page-footer w-full max-w-[1120px] mx-auto text-center pt-10 pb-6 sm:pt-space-xl sm:pb-space-md">
+    <footer class="intro-rise page-footer w-full max-w-[1120px] mx-auto text-center pt-10 pb-6 sm:pt-space-xl sm:pb-space-md" style="animation-delay: 420ms">
       <p class="font-label-sm text-xs sm:text-label-sm text-on-surface-variant tracking-wider flex items-center justify-center gap-space-xs">
-        <span class="material-symbols-outlined text-[14px] text-primary-container">favorite</span>
+        <span class="material-symbols-outlined text-[14px] text-primary-container animate-heart-beat-soft">favorite</span>
         <span>Angeline Nicole D. Ador • 2026</span>
         <span class="material-symbols-outlined text-[14px] text-tertiary-container">arrow_back_ios_new</span>
       </p>
     </footer>
   </main>
+
+  <!-- Sparkle/heart bursts spawned by script.js -->
+  <div id="cuteBurstLayer" class="cute-burst-layer" aria-hidden="true"></div>
 
   <script src="script.js"></script>
 </body>
