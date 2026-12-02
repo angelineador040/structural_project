@@ -956,11 +956,11 @@ const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches
 if (avatarWrapper && avatarPhoto) {
   const SPIN_DURATION = 1600;
   const UNWIND_DURATION = 1800;
+  const TAP_SPIN_DURATION = 2400;
   let spinAnimation = null;
-  let hovered = false;
+  let tapSpinTimer = null;
 
   const startSpin = () => {
-    if (!canHover) return;
     if (spinAnimation) {
       spinAnimation.cancel();
       spinAnimation = null;
@@ -1003,17 +1003,25 @@ if (avatarWrapper && avatarPhoto) {
     avatarPhoto.style.transform = "rotate(0deg)";
   };
 
-  avatarWrapper.addEventListener("mouseenter", () => {
-    hovered = true;
-    startSpin();
-  });
+  // Touch screens have no hover, so a tap spins for a moment and then unwinds.
+  // Repeated taps keep it going instead of restarting the animation mid-spin.
+  const startTapSpin = () => {
+    if (!spinAnimation) startSpin();
+    if (tapSpinTimer !== null) window.clearTimeout(tapSpinTimer);
+    tapSpinTimer = window.setTimeout(() => {
+      tapSpinTimer = null;
+      stopSpin();
+    }, TAP_SPIN_DURATION);
+  };
 
-  avatarWrapper.addEventListener("mouseleave", () => {
-    hovered = false;
-    stopSpin();
-  });
+  if (canHover) {
+    avatarWrapper.addEventListener("mouseenter", startSpin);
+    avatarWrapper.addEventListener("mouseleave", stopSpin);
+  }
 
   avatarWrapper.addEventListener("click", () => {
+    if (!canHover) startTapSpin();
+
     const rect = avatarWrapper.getBoundingClientRect();
     spawnCuteBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, {
       count: 14,
