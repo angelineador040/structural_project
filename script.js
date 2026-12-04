@@ -38,18 +38,25 @@ const foldersData = {
         whenToUse: "Several loads act at once, or the beam can be split into standard cases."
       },
       {
-        title: "Standard Beam Deflection Cases",
-        type: "Superposition Reference",
-        latex: "\\delta_{\\max}=\\frac{PL^3}{48EI} \\qquad \\delta_{\\max}=\\frac{5wL^4}{384EI} \\qquad \\delta_{\\max}=\\frac{PL^3}{3EI} \\qquad \\delta_{\\max}=\\frac{wL^4}{8EI}",
-        desc: "Closed-form maximum deflections for a simple beam with a central point load or uniform load, and a cantilever with an end point load or uniform load. All assume constant EI and linear elastic behavior.",
-        whenToUse: "Quick deflection checks and superposition; verify the load position and support type before substituting."
+        title: "Simply Supported Beam",
+        type: "Standard Beam Cases",
+        latex: "\\begin{gathered}\\small\\text{Midspan}\\\\[0.3em]\\delta_{\\max}=\\frac{PL^3}{48EI}\\\\[0.3em]M_{\\max}=\\frac{PL}{4}\\end{gathered} \\qquad \\begin{gathered}\\small\\text{Load @ Any Point}\\\\[0.3em]\\delta_{\\mathrm{mid}}=\\frac{Pb(3L^2-4b^2)}{48EI}\\\\[0.3em]\\delta_{\\max}=\\frac{Pb(L^2-b^2)^{3/2}}{9\\sqrt{3}\\,EIL}\\\\[0.3em]M_{\\max}=\\frac{Pab}{L}\\end{gathered} \\qquad \\begin{gathered}\\small\\text{Uniform Load}\\\\[0.3em]\\delta_{\\max}=\\frac{5wL^4}{384EI}\\\\[0.3em]M_{\\max}=\\frac{wL^2}{8}\\end{gathered}",
+        desc: "Closed-form deflection and maximum moment formulas for a simply supported beam under a midspan point load, an eccentric point load (with b ≥ a), and a full-span uniform load. All assume constant EI and linear elastic behavior.",
+        whenToUse: "Quick deflection and moment checks or superposition on simply supported beams."
+      },
+      {
+        title: "Cantilever Beam",
+        type: "Standard Beam Cases",
+        latex: "\\begin{gathered}\\small\\text{Point @ Free End}\\\\[0.3em]\\delta_{\\max}=\\frac{PL^3}{3EI}\\\\[0.3em]M_{\\max}=-PL\\end{gathered} \\qquad \\begin{gathered}\\small\\text{P in Beam}\\\\[0.3em]\\delta_{\\max}=\\frac{Pa^2(3L-a)}{6EI}\\\\[0.3em]M_{\\max}=-Pa\\end{gathered} \\qquad \\begin{gathered}\\small\\text{Uniform Load}\\\\[0.3em]\\delta_{\\max}=\\frac{wL^4}{8EI}\\\\[0.3em]M_{\\max}=-\\frac{wL^2}{2}\\end{gathered}",
+        desc: "Closed-form free-end deflection and fixed-end maximum moment formulas for a cantilever beam under a free-end point load, a point load at distance a from the fixed support, and a full-span uniform load.",
+        whenToUse: "Quick deflection and moment checks or superposition on cantilever beams."
       },
       {
         title: "Point Load Analogous",
         type: "Point Load Deflection",
-        latex: "\\delta = \\frac{Pa^2(3L-a)}{6EI}",
-        desc: "Deflection at the free end of a cantilever when a point load P is applied at distance a from the fixed support. The result is obtained by integrating M/EI along the beam; when a = L it reduces to the familiar PL³/(3EI) free-end case.",
-        whenToUse: "Cantilever with a concentrated load applied away from the free end; verify the load position and EI before substituting."
+        latex: "\\delta = \\frac{Pab}{6EIL}(L^2 - a^2 - b^2)",
+        desc: "Deflection directly under a concentrated load P placed at distances a and b from the two supports of a simply supported beam. *Mnemonic: si Pab at GEIL, naglalove* — *Pab* over *6EIL*, times *(L² − a² − b²)*.",
+        whenToUse: "Simply supported beam with a point load at any position along the span; when a = b = L/2 it reduces to PL³/(48EI)."
       }
     ]
   },
@@ -288,7 +295,8 @@ const shortTitles = {
   "Area-Moment Method": "Area-Moment",
   "Double Integration Method": "Double Integration",
   "Superposition Method": "Superposition",
-  "Standard Beam Deflection Cases": "Standard Cases",
+  "Simply Supported Beam": "Simply Supported",
+  "Cantilever Beam": "Cantilever",
   "Point Load Analogous": "PL",
   "Live-Load Reduction": "Live Load",
   "Strength (LRFD) Combinations": "LRFD",
@@ -316,7 +324,7 @@ const shortTitles = {
    ========================================================= */
 const FORMULA_COLOR = "#a43073"; // primary
 const MOBILE_FORMULA_QUERY = "(max-width: 767px)";
-const FORMULA_MAX_HEIGHT_MOBILE = 300;
+const FORMULA_MAX_HEIGHT_MOBILE = 460;
 const FORMULA_MAX_SCALE_MOBILE = 1.8;
 const FORMULA_MAX_SCALE_DESKTOP = 1.4;
 const mobileFormulaMedia = window.matchMedia(MOBILE_FORMULA_QUERY);
@@ -431,7 +439,6 @@ const modalThumbnailRow = document.getElementById("modalThumbnailRow");
 const modalScroll = document.getElementById("modalScroll");
 const modalFormulaCard = document.getElementById("modalFormulaCard");
 const modalInfoCard = document.getElementById("modalInfoCard");
-const modalHeartSticker = document.getElementById("modalHeartSticker");
 
 /* Scale the formula to the available width so it never sits half-clipped.
    Phones may upscale short formulas; wider screens only upscale stacked ones. */
@@ -588,13 +595,6 @@ function openFolderModal(folderKey) {
   modalContainer.classList.add("scale-100", "translate-y-0");
   document.body.style.overflow = "hidden";
   if (modalCloseBtn) modalCloseBtn.focus({ preventScroll: true });
-
-  // The folder card is already covered by the modal, so let the heart sticker
-  // puff the sparkles instead where they can actually be seen.
-  if (modalHeartSticker) {
-    const rect = modalHeartSticker.getBoundingClientRect();
-    spawnCuteBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, { count: 14 });
-  }
 
   // Let Android's back gesture close the modal instead of leaving the page.
   if (!modalHistoryPushed) {
