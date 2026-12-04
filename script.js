@@ -417,7 +417,7 @@ let touchTracking = false;
 let swapToken = 0;        // bumped on every navigation; stale swaps bail out
 let heightTween = null;   // the modal height animation currently running
 const SWAP_WAIT_MS = 450; // max time to hold the old card while a formula loads
-const SWAP_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const SWAP_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 const burstLayer = document.getElementById("cuteBurstLayer");
 const BURST_ICONS = ["favorite", "auto_awesome", "star", "flare"];
 const BURST_COLORS = ["#f472b6", "#fe7488", "#ffb783", "#a43073", "#ffd8e7"];
@@ -464,6 +464,16 @@ function fitFormulaImage() {
   modalFormulaImg.style.width = `${Math.floor(modalFormulaImg.naturalWidth * scale)}px`;
   modalFormulaImg.style.height = "auto";
   modalFormulaImg.style.maxHeight = "none";
+}
+
+/* Freeze the formula image at its current rendered box while a new source
+   loads. Otherwise the next image paints at its intrinsic size for a frame,
+   which can grow the whole modal before fitFormulaImage gets to scale it. */
+function lockFormulaImageSize() {
+  const width = modalFormulaImg.offsetWidth;
+  const height = modalFormulaImg.offsetHeight;
+  modalFormulaImg.style.width = `${width || 1}px`;
+  modalFormulaImg.style.height = `${height || 1}px`;
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -645,6 +655,50 @@ function renderRichText(str) {
    heightBefore is the modal height measured before the content swapped, so the
    window can glide to its new size instead of snapping. On phones the modal is
    full height and never changes size, so this only kicks in on larger screens. */
+function cancelHeightTween() {
+  if (!heightTween) return;
+  const tween = heightTween;
+  heightTween = null;
+  tween.cancel();
+  // The scrollbar belongs to no tween until the next one starts.
+  modalScroll.style.overflowY = "";
+}
+
+/* Glide the window between two measured heights. Everything that changes the
+   modal's natural height (text swap, formula fit, late image load) goes through
+   here so the window never jumps to its new size. */
+function animateModalHeight(heightBefore, heightAfter) {
+  if (!heightBefore || Math.abs(heightAfter - heightBefore) <= 2) return;
+
+  cancelHeightTween();
+  // Hide the inner scrollbar while the window is mid-resize.
+  modalScroll.style.overflowY = "hidden";
+  const tween = modalContainer.animate(
+    [{ height: `${heightBefore}px` }, { height: `${heightAfter}px` }],
+    { duration: 380, easing: SWAP_EASE }
+  );
+  heightTween = tween;
+  const done = () => {
+    if (heightTween !== tween) return; // a newer tween owns the scrollbar now
+    heightTween = null;
+    modalScroll.style.overflowY = "";
+  };
+  tween.onfinish = done;
+  tween.oncancel = done;
+}
+
+/* Fit the formula, then settle the window height around it. Used when the
+   formula finishes loading after the content swap has already been measured;
+   without this the window would snap to the image's size. */
+function fitFormulaImageWithHeight() {
+  // A tween already in flight forces the old height, so read it before canceling
+  // and let the new tween pick up from exactly where the eye last saw the edge.
+  const heightBefore = modalContainer.offsetHeight;
+  cancelHeightTween();
+  fitFormulaImage();
+  animateModalHeight(heightBefore, modalContainer.offsetHeight);
+}
+
 function animateFormulaSwap(dir, heightBefore) {
   if (!modalFormulaCard && !modalInfoCard) return;
 
@@ -666,34 +720,20 @@ function animateFormulaSwap(dir, heightBefore) {
     );
   });
 
-  const heightAfter = modalContainer.offsetHeight;
-  if (heightBefore && Math.abs(heightAfter - heightBefore) > 2) {
-    if (heightTween) heightTween.cancel();
-    // Hide the inner scrollbar while the window is mid-resize.
-    modalScroll.style.overflowY = "hidden";
-    const tween = modalContainer.animate(
-      [{ height: `${heightBefore}px` }, { height: `${heightAfter}px` }],
-      { duration: 380, easing: SWAP_EASE }
-    );
-    heightTween = tween;
-    const done = () => {
-      if (heightTween !== tween) return; // a newer tween owns the scrollbar now
-      heightTween = null;
-      modalScroll.style.overflowY = "";
-    };
-    tween.onfinish = done;
-    tween.oncancel = done;
-  }
+  animateModalHeight(heightBefore, modalContainer.offsetHeight);
 }
 
 /* Show the freshly loaded formula with no fade of its own, so it moves in
-   together with its card instead of popping in after the slide has finished. */
-function showFormulaNow() {
+   together with its card instead of popping in after the slide has finished.
+   When it arrives after the swap (settleHeight), glide the window to the size
+   the formula gives it instead of letting the modal snap. */
+function showFormulaNow(settleHeight = false) {
   modalFormulaFallback.classList.add("hidden");
   modalFormulaImg.classList.remove("hidden");
   modalFormulaImg.style.transition = "none";
   modalFormulaImg.classList.remove("opacity-0");
-  fitFormulaImage();
+  if (settleHeight) fitFormulaImageWithHeight();
+  else fitFormulaImage();
   void modalFormulaImg.offsetWidth; // commit the un-faded state first
   modalFormulaImg.style.transition = "";
 }
@@ -780,6 +820,7 @@ function updateModalContent(resolved = null) {
   }
 
   if (modalFormulaImg.getAttribute("src") !== currentFormulaSrc) {
+    lockFormulaImageSize();
     modalFormulaImg.classList.add("opacity-0");
     modalFormulaFallback.classList.add("hidden");
     modalFormulaImg.src = currentFormulaSrc;
@@ -837,7 +878,7 @@ async function goToItem(index, dir) {
     } catch (error) {
       /* the load/error handlers below take over */
     }
-    if (token === swapToken && formulaReady()) showFormulaNow();
+    if (token === swapToken && formulaReady()) showFormulaNow(true);
   }
 }
 
@@ -861,6 +902,7 @@ modalFormulaImg.addEventListener("load", () => {
   ) {
     currentFormulaIsStacked = true;
     currentFormulaSrc = buildFormulaImage(currentFormulaLatex, true);
+    lockFormulaImageSize();
     modalFormulaImg.classList.add("opacity-0");
     modalFormulaImg.src = currentFormulaSrc;
     return;
@@ -868,7 +910,7 @@ modalFormulaImg.addEventListener("load", () => {
 
   modalFormulaImg.classList.remove("opacity-0", "hidden");
   modalFormulaFallback.classList.add("hidden");
-  fitFormulaImage();
+  fitFormulaImageWithHeight();
 });
 
 modalFormulaImg.addEventListener("error", () => {
