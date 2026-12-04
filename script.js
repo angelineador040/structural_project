@@ -52,12 +52,19 @@ const foldersData = {
         whenToUse: "Quick deflection and moment checks or superposition on cantilever beams."
       },
       {
-        title: "Point Load Analogous",
+        title: "Point Load",
         type: "Point Load Deflection",
         latex: "\\delta = \\frac{Pab}{6EIL}(L^2 - a^2 - b^2)",
         desc: "Deflection directly under a concentrated load P placed at distances a and b from the two supports of a simply supported beam.",
         mnemonic: "si *Pab* at *GEIL*, naglalove.",
         whenToUse: "Simply supported beam with a point load at any position along the span; when a = b = L/2 it reduces to PL³/(48EI)."
+      },
+      {
+        title: "Point-Load Analogous",
+        type: "Integration Technique",
+        latex: "\\delta = \\int \\frac{Pa^2(3L-a)}{6EI}",
+        desc: "An idealized representation of a force applied at a single, infinitesimally small location on a structural member. Here, the distributed load is treated as a series of tiny point loads (P = ydx) and integrated over the boundaries of the area to find the total deflection.",
+        whenToUse: "Cantilever with a distributed load; convert the load area to a concentrated point load P = ydx, apply the point-load formula, and integrate over the boundaries of the area."
       }
     ]
   },
@@ -298,7 +305,8 @@ const shortTitles = {
   "Superposition Method": "Superposition",
   "Simply Supported Beam": "Simply Supported",
   "Cantilever Beam": "Cantilever",
-  "Point Load Analogous": "PL",
+  "Point Load": "PL",
+  "Point-Load Analogous": "PLA",
   "Live-Load Reduction": "Live Load",
   "Strength (LRFD) Combinations": "LRFD",
   "Service (ASD) Combinations": "ASD",
