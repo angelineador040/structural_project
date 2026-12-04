@@ -47,7 +47,7 @@ const foldersData = {
       {
         title: "Cantilever Beam",
         type: "Standard Beam Cases",
-        latex: "\\begin{gathered}\\small\\text{Point @ Free End}\\\\[0.3em]\\delta_{\\max}=\\frac{PL^3}{3EI}\\\\[0.3em]M_{\\max}=-PL\\end{gathered} \\qquad \\begin{gathered}\\small\\text{P in Beam}\\\\[0.3em]\\delta_{\\max}=\\frac{Pa^2(3L-a)}{6EI}\\\\[0.3em]M_{\\max}=-Pa\\end{gathered} \\qquad \\begin{gathered}\\small\\text{Uniform Load}\\\\[0.3em]\\delta_{\\max}=\\frac{wL^4}{8EI}\\\\[0.3em]M_{\\max}=-\\frac{wL^2}{2}\\end{gathered}",
+        latex: "\\begin{gathered}\\small\\text{P @ Free End}\\\\[0.3em]\\delta_{\\max}=\\frac{PL^3}{3EI}\\\\[0.3em]M_{\\max}=-PL\\end{gathered} \\qquad \\begin{gathered}\\small\\text{P In Beam}\\\\[0.3em]\\delta_{\\max}=\\frac{Pa^2(3L-a)}{6EI}\\\\[0.3em]M_{\\max}=-Pa\\end{gathered} \\qquad \\begin{gathered}\\small\\text{Uniform Load}\\\\[0.3em]\\delta_{\\max}=\\frac{wL^4}{8EI}\\\\[0.3em]M_{\\max}=-\\frac{wL^2}{2}\\end{gathered}",
         desc: "Closed-form free-end deflection and fixed-end maximum moment formulas for a cantilever beam under a free-end point load, a point load at distance a from the fixed support, and a full-span uniform load.",
         whenToUse: "Quick deflection and moment checks or superposition on cantilever beams."
       },
