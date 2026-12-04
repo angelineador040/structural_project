@@ -55,7 +55,8 @@ const foldersData = {
         title: "Point Load Analogous",
         type: "Point Load Deflection",
         latex: "\\delta = \\frac{Pab}{6EIL}(L^2 - a^2 - b^2)",
-        desc: "Deflection directly under a concentrated load P placed at distances a and b from the two supports of a simply supported beam. *Mnemonic: si Pab at GEIL, naglalove* — *Pab* over *6EIL*, times *(L² − a² − b²)*.",
+        desc: "Deflection directly under a concentrated load P placed at distances a and b from the two supports of a simply supported beam.",
+        mnemonic: "si *Pab* at *GEIL*, naglalove.",
         whenToUse: "Simply supported beam with a point load at any position along the span; when a = b = L/2 it reduces to PL³/(48EI)."
       }
     ]
@@ -431,6 +432,7 @@ const modalCounter = document.getElementById("modalCounter");
 const modalFormulaType = document.getElementById("modalFormulaType");
 const modalFormulaImg = document.getElementById("modalFormulaImg");
 const modalFormulaFallback = document.getElementById("modalFormulaFallback");
+const modalFormulaMnemonic = document.getElementById("modalFormulaMnemonic");
 const modalFormulaScroll = document.getElementById("modalFormulaScroll");
 const modalItemTitle = document.getElementById("modalItemTitle");
 const modalItemDescription = document.getElementById("modalItemDescription");
@@ -806,6 +808,8 @@ function updateModalContent(resolved = null) {
 
   modalFormulaType.textContent = item.type;
   modalFormulaImg.alt = `${item.title} formula`;
+  modalFormulaMnemonic.innerHTML = item.mnemonic ? renderRichText(item.mnemonic) : "";
+  modalFormulaMnemonic.classList.toggle("hidden", !item.mnemonic);
   modalItemTitle.innerHTML = renderRichText(item.title);
   modalItemDescription.innerHTML = renderRichText(item.desc);
   modalWhenToUse.innerHTML = renderRichText(item.whenToUse);
