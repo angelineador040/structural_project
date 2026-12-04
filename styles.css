@@ -43,9 +43,7 @@
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.27, 1.55);
 }
 
-/* =========================================================
-   Cute animated background
-   ========================================================= */
+/* Animated background */
 
 @keyframes float-y {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
@@ -120,15 +118,7 @@
   animation: rise-in 0.8s var(--ease-soft) backwards;
 }
 
-/* =========================================================
-   Cute scalloped sticker avatar & badge animations (v3)
-   ---------------------------------------------------------
-   The scallop ring is almost symmetric, so a plain spin reads
-   as a soft shimmer. v3 pairs a slow rotation with a gentle
-   bloom so the sticker feels like it is breathing, not
-   vibrating. The orbiting sparkles make the motion readable
-   at a glance.
-   ========================================================= */
+/* Avatar animations */
 
 @keyframes scallop-front-motion {
   0%   { transform: rotate(0deg)   scale(1); }
@@ -223,9 +213,7 @@
 .animate-badge-wiggle    { animation: badge-wiggle    3s ease-in-out infinite; }
 .animate-badge-heartbeat { animation: badge-heartbeat 2s ease-in-out infinite; }
 
-/* =========================================================
-   Kawaii star study buddy + bobbing washi tape
-   ========================================================= */
+/* Star study buddy */
 
 @keyframes mascot-bob {
   0%, 100% { transform: translateY(0) rotate(7deg); }
@@ -595,4 +583,3 @@
   .cute-burst-piece {
     display: none !important;
   }
-}
